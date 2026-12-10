@@ -2,18 +2,29 @@ project:
   type: website
   output-dir: docs
   render:
-    - "**/*.qmd"          # .qmd only — a README.md will never become a page
+    - "*.qmd"             # .qmd only — a README.md will never become a page
+    - "slides/*.qmd"      # Reveal.js deck
+    - "!hub.qmd"          # private link index: kept in the repo, never published
   resources:
-    - "assets/**"         # copies resume PDFs even when linked from raw HTML
+    - "assets/**"         # copies resume PDFs and images even when linked from raw HTML
+    - "data/**"
   post-render:
     - scripts/ensure-nojekyll.R
 
 website:
   title: "Jake Evans"
-  description: "Digital marketer — CRM, analytics, SEO, and content."
-  # favicon: assets/favicon.png   # uncomment once the file exists
-  search: false           # a search box would let recruiters find other role pages
+  description: "Jake Evans — digital marketer in CRM, marketing analytics, SEO, and content strategy. MS Digital Marketing candidate at Cal Poly Pomona."
+  site-url: "https://jakevns.github.io/marketing/"   # enables sitemap.xml and absolute social-card URLs
+  favicon: assets/img/favicon.svg
+  image: assets/img/og-card.png                       # default social preview image
+  open-graph:
+    locale: en_US
+    site-name: "Jake Evans — Digital Marketing Portfolio"
+  twitter-card:
+    card-style: summary_large_image
+  search: false
   google-analytics: "G-YN67TFXLPY"
+
 format:
   html:
     theme:
@@ -23,14 +34,14 @@ format:
     include-before-body: _partials/nav.html
     include-after-body: _partials/footer.html
     grid:
-      body-width: 760px   # prose width on standard pages (e.g. hub)
+      body-width: 760px   # prose width on standard pages
     toc: false
     anchor-sections: false
     smooth-scroll: false
     link-external-newwindow: true
 
 execute:
-  freeze: true
+  freeze: auto            # re-runs R code when a page's source changes
 
 engine: knitr
 lang: en

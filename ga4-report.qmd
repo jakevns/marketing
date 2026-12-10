@@ -1,27 +1,230 @@
 ---
 title: "Website Traffic Analytics"
-description: "GA4 website-traffic analysis report — in progress."
+subtitle: "GA4 baseline report for this portfolio · Oct 28 – Dec 10, 2026"
+description: "Website traffic analytics for this portfolio: a GA4 report on how visitors find the site, what they view, and whether they reach out."
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev.args:
+      bg: transparent
+    fig.retina: 2
 ---
 
-[● In progress]{.cred-badge}
+```{r}
+#| label: setup
+#| include: false
 
-This report is being built. Sections below will be filled in as the analysis is completed.
+library(tidyverse)
+
+ga4 <- function(file) read_csv(file.path("data/ga4", file), comment = "#", show_col_types = FALSE)
+
+channels <- ga4("traffic-acquisition.csv") |>
+  rename(channel = 1, sessions = Sessions, engaged = `Engaged sessions`,
+         eng_rate = `Engagement rate`, avg_eng = `Average online session engagement`)
+pages   <- ga4("pages-and-screens.csv") |> rename(page = 1)
+events  <- ga4("events.csv") |> rename(event = 1, count = `Event count`, users = `Total users`)
+country <- ga4("country.csv") |> rename(country = 1, users = `Active users`)
+browser <- ga4("tech-browser.csv")
+
+# Exploration export: two header rows (device, then metric), one row per date x city
+explore <- read_csv("data/ga4/explore-date-city-device.csv", skip = 8,
+                    col_names = FALSE, show_col_types = FALSE) |>
+  filter(str_detect(X1, "^\\d{8}$") | X12 %in% "Grand total") |>
+  transmute(date = ymd(X1), city = X2,
+            desk_users = X3, desk_sessions = X4, desk_views = X5,
+            mob_users = X6, mob_sessions = X7, mob_views = X8,
+            users = X9, sessions = X10, views = X11)
+
+explore_total <- explore |> filter(is.na(date))   # GA4's de-duplicated grand total
+explore       <- explore |> filter(!is.na(date))
+
+# Totals (from the GA4 reports, which de-duplicate users)
+tot_users    <- sum(country$users)
+tot_sessions <- sum(channels$sessions)
+tot_engaged  <- sum(channels$engaged)
+tot_views    <- sum(pages$Views)
+eng_rate     <- tot_engaged / tot_sessions
+key_events   <- sum(channels$`Key events`)
+
+# Suspected automated traffic: the Nov 12 desktop burst from two cities
+spike <- explore |> filter(date == ymd("2026-11-12"))
+spike_users    <- sum(spike$users)
+spike_sessions <- sum(spike$sessions)
+spike_views    <- sum(spike$views)
+
+pct <- function(x) paste0(round(100 * x), "%")
+ev  <- function(e) events$count[events$event == e] %||% 0
+```
+
+```{=html}
+<div class="kpis kpis-tight" style="margin-bottom:2.5rem">
+  <div class="kpi"><div class="kpi-num">`r tot_users`</div><div class="kpi-label">users</div></div>
+  <div class="kpi"><div class="kpi-num">`r tot_sessions`</div><div class="kpi-label">sessions</div></div>
+  <div class="kpi"><div class="kpi-num">`r tot_views`</div><div class="kpi-label">page views</div></div>
+  <div class="kpi"><div class="kpi-num">`r pct(eng_rate)`</div><div class="kpi-label">engagement rate</div></div>
+  <div class="kpi"><div class="kpi-num">`r key_events`</div><div class="kpi-label">key events</div></div>
+</div>
+```
 
 ## Executive Summary
 
+In its first six weeks, the portfolio had **`r tot_users` users, `r tot_sessions` sessions, and `r tot_views` page views**. Most of that came from one day: on Nov 12, **`r spike_users` of the `r tot_users` users** arrived from two cities on desktop with about one view each, which looks like automated traffic. Nearly every view was of the home page. The resume was viewed once, and no visit led to a tracked contact action.
+
+The site isn't reaching recruiters yet. Google hasn't indexed it (no organic search traffic), and GA4 has no key events set up to count resume downloads or LinkedIn clicks. The recommendations below fix both, so the next report can measure what matters.
+
 ## Data & Sources
 
-- Google Analytics 4 (GA4)
-- Google Search Console
-- BigQuery
-- Looker Studio
+- **Google Analytics 4**: the *Jake Evans Marketing Portfolio* property (`G-YN67TFXLPY`). Tracking has been live since Oct 28, 2026.
+- **Date range**: Oct 28 – Dec 10, 2026.
+- **Exports**:
+  - Five standard reports: Traffic acquisition, Pages and screens, Events, Tech details, and Demographic details.
+  - One free-form exploration: date × city × device.
+  - The CSVs are in [`data/ga4/`](https://github.com/jakevns/marketing/tree/main/data/ga4).
+- **Not yet connected**: Google Search Console and the BigQuery export. Both are part of the recommendations.
 
 ## Business Problem
 
+This portfolio is a job-search tool. Without data, I can't tell whether hiring managers find it, which work holds their attention, or whether a visit turns into contact. That makes it hard to decide where to spend time improving the site.
+
 ## Research Questions
+
+1. Where does traffic come from?
+2. Which pages get attention?
+3. Do visits turn into contact actions, such as a resume view, an outbound click, or a key event?
+4. How do visits break down by device and location?
 
 ## Methods
 
+I exported each GA4 report as a CSV and read them into R with the tidyverse. The charts are made with ggplot2. The page renders in Quarto, so every number here is calculated from the CSVs when the page renders. The [source is on GitHub](https://github.com/jakevns/marketing/blob/main/ga4-report.qmd).
+
+I flagged the Nov 12 burst as **suspected automated traffic** based on its pattern:
+
+- `r spike_users` new desktop users on one day
+- from two cities
+- about one view each
+- none returned
+
+GA4 automatically excludes known bots, but not every crawler is on that list. I report totals with the burst included, and show the effect of removing it where it matters.
+
 ## Findings
 
+### 1. Traffic is small, and one day dominates it
+
+```{r}
+#| label: daily
+#| fig-width: 9
+#| fig-height: 3.6
+#| fig-alt: "Daily sessions from Oct 28 to Dec 10, 2026. Most days have zero or one session. Nov 12 stands out with 13 sessions, flagged as suspected automated traffic."
+
+daily <- explore |>
+  group_by(date) |>
+  summarise(sessions = sum(sessions), .groups = "drop") |>
+  complete(date = seq(ymd("2026-10-28"), ymd("2026-12-10"), by = "day"),
+           fill = list(sessions = 0)) |>
+  mutate(flag = date == ymd("2026-11-12"))
+
+ggplot(daily, aes(date, sessions, fill = flag)) +
+  geom_col(width = .75) +
+  annotate("text", x = ymd("2026-11-13"), y = spike_sessions - .3, hjust = 0,
+           label = paste0("Nov 12: ", spike_sessions, " sessions\nsuspected automated traffic"),
+           colour = "#E9EEF5", size = 3.8, lineheight = .95) +
+  scale_fill_manual(values = c(`TRUE` = "#5E6A7E", `FALSE` = "#2DD4BF"), guide = "none") +
+  scale_x_date(date_breaks = "1 week", date_labels = "%b %d", expand = c(.01, .01)) +
+  scale_y_continuous(breaks = seq(0, 14, 2), expand = c(0, 0), limits = c(0, 14.5)) +
+  labs(x = NULL, y = "Sessions per day") +
+  theme_minimal(base_size = 13) +
+  theme(
+    text = element_text(colour = "#8C97AA"),
+    axis.text = element_text(colour = "#8C97AA"),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(colour = "#1C2536", linewidth = .4)
+  )
+```
+
+Without Nov 12, the site had **`r tot_users - spike_users` users, `r tot_sessions - spike_sessions` sessions, and `r tot_views - spike_views` views in six weeks**. The other visits came from Southern California: El Segundo, Irvine, Riverside, Yorba Linda, and Costa Mesa. That's near where I live and study, so many are likely my own launch-day testing (10 views from El Segundo on Oct 28) and classmates. GA4 isn't filtering internal traffic yet.
+
+### 2. Almost everything is Direct, and nothing comes from search
+
+```{r}
+#| label: channels
+#| fig-width: 9
+#| fig-height: 2.6
+#| fig-alt: "Sessions by channel. Direct has 17 sessions with 41% engaged, Organic Shopping 3 sessions with 100% engaged, Referral 2 sessions with 50% engaged. Organic Search has none."
+
+ch <- channels |>
+  mutate(channel = fct_reorder(channel, sessions),
+         lab = paste0(sessions, " sessions · ", pct(eng_rate), " engaged"))
+
+ggplot(ch, aes(sessions, channel)) +
+  geom_col(width = .6, fill = "#2DD4BF") +
+  geom_text(aes(label = lab), hjust = -.05, colour = "#E9EEF5", size = 4) +
+  scale_x_continuous(limits = c(0, max(ch$sessions) * 1.75), expand = c(0, 0)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    axis.text.y = element_text(colour = "#E9EEF5"),
+    axis.text.x = element_blank(),
+    panel.grid = element_blank()
+  )
+```
+
+- **Direct (`r channels$sessions[channels$channel == "Direct"]` of `r tot_sessions` sessions)** means someone typed or pasted the URL, or clicked a link with no referrer, for example from a PDF or an app.
+- **Organic Shopping (`r channels$sessions[channels$channel == "Organic Shopping"]` sessions)** is GA4's label for visits from a shopping site. All three were engaged, averaging `r round(channels$avg_eng[channels$channel == "Organic Shopping"])` seconds. Adding *Session source* to the report would show which site sent them.
+- **Organic Search: 0 sessions.** Google hasn't indexed the site yet.
+
+### 3. The home page gets almost all the views
+
+```{r}
+#| label: pages
+
+pages |>
+  transmute(Page = str_remove(page, " – Jake Evans$"),
+            Views, `Active users`,
+            `Avg. engagement (sec)` = round(`Average online active user engagement time`, 1)) |>
+  knitr::kable(align = "lrrr")
+```
+
+The home page had `r pages$Views[1]` of `r tot_views` views. The resume page was opened once, with no recorded engagement time. Until this update, the site only had a home page, a resume page, and placeholders, so there was little else to view.
+
+### 4. Visitors scroll, but don't take a contact action
+
+```{r}
+#| label: events
+
+events |>
+  transmute(Event = event, Count = count, Users = users,
+            `What it means` = case_match(event,
+              "page_view" ~ "A page loaded",
+              "session_start" ~ "A visit began",
+              "first_visit" ~ "A new visitor",
+              "user_engagement" ~ "Page in focus for 1+ second",
+              "scroll" ~ "Scrolled 90% of a page",
+              "click" ~ "Clicked a link to another site",
+              .default = "")) |>
+  knitr::kable(align = "lrrl")
+```
+
+- **`r pct(eng_rate)` of sessions were engaged** (`r tot_engaged` of `r tot_sessions`). GA4 counts a session as engaged when it lasts 10+ seconds, has 2+ page views, or includes a key event.
+- **`r events$users[events$event == "scroll"]` of `r tot_users` users scrolled 90% of a page.**
+- **One outbound click**, no resume downloads (`file_download`), and **`r key_events` key events.** No key events are set up yet, so even a real contact action wouldn't show up as a conversion.
+
+### 5. Desktop, and almost entirely in the U.S.
+
+- **Device**: `r explore_total$desk_users` desktop vs. `r explore_total$mob_users` mobile users. All users were on Chrome.
+- **Country**: United States `r country$users[country$country == "United States"]`, Russia `r country$users[country$country == "Russia"]`, not set `r country$users[country$country == "(not set)"]`. The Russia visit is most likely a crawler.
+
 ## Recommendations
+
+1. **Get the site into Google.** Verify it in Search Console, submit `sitemap.xml`, and link Search Console to GA4. This report has no search data because the site isn't indexed.
+2. **Turn on key events.** In GA4, mark `file_download` (resume downloads) and `click` (LinkedIn, GitHub, and email links) as key events. Then "do visits turn into contact?" gets a real answer.
+3. **Clean the data.** Define my own IP as internal traffic and turn on the filter, so my testing stops counting as visitors.
+4. **Send traffic on purpose.** Put the URL on my LinkedIn profile, resume, email signature, and art store. Add UTM tags (for example `?utm_source=linkedin&utm_medium=social`) so each source shows up as its own channel instead of Direct.
+5. **Re-measure in 30 days.** The site now has six tabs, so the next report can compare which work hiring managers open.
+
+::: {.callout-note appearance="minimal"}
+**Limitations.** With `r tot_users` users, these numbers describe this early period. They aren't enough to test for differences. Treat this as a baseline to measure against later, not as conclusions about visitors.
+:::

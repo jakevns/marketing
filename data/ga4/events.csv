@@ -1,0 +1,16 @@
+# ----------------------------------------
+# Events: Event name
+# Account: Jake Evans Marketing Portfolio
+# Property: Jake Evans Marketing Portfolio
+# ----------------------------------------
+# 
+# All Users
+# Start date: 20261028
+# End date: 20261210
+Event name,Event count,Total users,Event count per active user,Total revenue
+page_view,33,18,1.8333333333333333,0
+session_start,22,18,1.2222222222222223,0
+first_visit,18,18,1,0
+user_engagement,16,7,2.2857142857142856,0
+scroll,13,10,1.3,0
+click,1,1,1,0

@@ -1,6 +1,6 @@
 ---
 title: "Resume"
-description: "Jake Evans — resume."
+description: "Resume of Jake Evans: digital marketer with six years of Salesforce pipeline work, an MS in Digital Marketing in progress at Cal Poly Pomona, and Google Analytics, Google Ads, and HubSpot certifications."
 ---
 
 ```{=html}

@@ -1,100 +1,156 @@
 [
   {
-    "objectID": "resume.html",
-    "href": "resume.html",
-    "title": "Resume",
-    "section": "",
-    "text": "Jake Evans\n\n    \n\n      Work\n\n      Analytics\n\n      Approach\n\n      Credentials\n\n      Resume\n\n      Get in touch\n\n    \n\n  \n\n\n\n\n\n\n\n\n  Download resume\n    \n  Open in new tab\n\n\n\n  Your browser can't display the PDF inline. Download the resume instead."
+    "objectID": "slides/member-insights.html#the-business-question",
+    "href": "slides/member-insights.html#the-business-question",
+    "title": "What drives member ratings at a credit union?",
+    "section": "The business question",
+    "text": "The business question\n\n01 — Context\n\nThe Employees Federal Credit Union board has a problem: members are taking out loans at other institutions.\n\n\nBefore spending on promotions, the board wants to know how members judge the credit union: its employees, services, and operations.\nThe question for this deck: what drives members’ overall rating of how the credit union is managed and run?\nAudience: the board and the marketing manager deciding where to invest.\n\n\n\nFrame it as a client problem. Members borrowing elsewhere is lost revenue. The board needs to know what to fix first."
   },
   {
-    "objectID": "ga4-report.html",
-    "href": "ga4-report.html",
-    "title": "Website Traffic Analytics",
-    "section": "",
-    "text": "● In progress\nThis report is being built. Sections below will be filled in as the analysis is completed."
+    "objectID": "slides/member-insights.html#the-data",
+    "href": "slides/member-insights.html#the-data",
+    "title": "What drives member ratings at a credit union?",
+    "section": "The data",
+    "text": "The data\n\n02 — Member survey\n\n\n\n\n\n\n128\n\n\nmembers surveyed\n\n\n\n\n1–5\n\n\nagreement and rating scales\n\n\n\n\n58\n\n\ncurrently have a loan with the credit union\n\n\n\n\n57\n\n\nlive in the headquarters area\n\n\n\n\n\n\n\n\n\n\n\n\nMeasure\nItems\n\n\n\n\nEmployee proficiencies\nCourteous · helpful · professional · available (Q3–Q6)\n\n\nLoan-processing speed\n“Prompt in processing loan applications” (Q32)\n\n\nOverall rating\nManagement and operation, very poor to excellent (Q37)\n\n\nControls\nHas a loan (Q27) · lives in HQ area (Q38)"
+  },
+  {
+    "objectID": "slides/member-insights.html#where-members-stand",
+    "href": "slides/member-insights.html#where-members-stand",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Where members stand",
+    "text": "Where members stand\n\n03 — Descriptives\n\n\n\nMembers like the staff. Loan applications (teal) score low: simplicity scores lowest of these eight items, and speed is third from the bottom."
+  },
+  {
+    "objectID": "slides/member-insights.html#approach-two-steps",
+    "href": "slides/member-insights.html#approach-two-steps",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Approach: two steps",
+    "text": "Approach: two steps\n\n04 — Method\n\n\n\n\nStep 1\nMeasurement model\nCheck that each multi-item scale measures one thing reliably: loadings, Cronbach’s α, composite reliability, and average variance extracted (AVE).\n\n\n\nStep 2\nStructural model\nEstimate the paths between constructs, with a bootstrapped indirect effect (1,000 resamples) and controls for loan status and residence.\n\n\n\nTwo-step approach (Anderson & Gerbing, 1988). Estimated in R with lavaan, using full-information maximum likelihood so the 7 “no opinion” answers stay in the model."
+  },
+  {
+    "objectID": "slides/member-insights.html#step-1-one-scale-passed-one-didnt",
+    "href": "slides/member-insights.html#step-1-one-scale-passed-one-didnt",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Step 1: one scale passed, one didn’t",
+    "text": "Step 1: one scale passed, one didn’t\n\n05 — Measurement model\n\n\n\n\nPassed\nEmployee proficiencies\n\nLoadings .74–.94\nα = .87 · CR = .88 · AVE = .63\nKept as a latent variable\n\n\n\n\nFailed\nOperational effectiveness\n\nα = .46 · CR = .53 · AVE = .18\nReplaced by its strongest item, loan-processing speed (Q32, loading .63)\nQ32 is also the item closest to the board’s loan problem\n\n\n\n\nThis is the judgment call in the project. Rather than force a weak scale into the model, I used the single item that was strongest both statistically and in meaning."
+  },
+  {
+    "objectID": "slides/member-insights.html#the-model-in-r",
+    "href": "slides/member-insights.html#the-model-in-r",
+    "title": "What drives member ratings at a credit union?",
+    "section": "The model in R",
+    "text": "The model in R\n\n06 — Specification\n\n\nsem_model &lt;- '\n  # Measurement model\n  Employee_Proficiencies =~ q3 + q4 + q5 + q6\n\n  # Structural model\n  q32  ~ a*Employee_Proficiencies + loan_status + residence\n  q37r ~ b*q32 + cprime*Employee_Proficiencies + loan_status + residence\n\n  # Indirect and total effects\n  indirect := a*b\n  total    := cprime + (a*b)\n'\n\nfit &lt;- sem(sem_model, data = df, missing = \"fiml\",\n           se = \"bootstrap\", bootstrap = 1000)\n\n\nStep through the highlights: the latent factor, the two regressions, then the defined indirect and total effects that lavaan bootstraps."
+  },
+  {
+    "objectID": "slides/member-insights.html#the-model-fits-the-data",
+    "href": "slides/member-insights.html#the-model-fits-the-data",
+    "title": "What drives member ratings at a credit union?",
+    "section": "The model fits the data",
+    "text": "The model fits the data\n\n07 — Model fit\n\n\n\n\n1.83\n\n\nχ²/df\n\n\ntarget &lt; 2\n\n\n\n\n.96\n\n\nCFI\n\n\ngood ≥ .95\n\n\n\n\n.94\n\n\nTLI\n\n\nacceptable ≥ .90\n\n\n\n\n.08\n\n\nRMSEA\n\n\nacceptable ≤ .08\n\n\n\n\n.05\n\n\nSRMR\n\n\nacceptable ≤ .08\n\n\n\n\nχ²(16) = 29.24. Every index meets its acceptable threshold, so the paths can be interpreted."
+  },
+  {
+    "objectID": "slides/member-insights.html#what-drives-the-overall-rating",
+    "href": "slides/member-insights.html#what-drives-the-overall-rating",
+    "title": "What drives member ratings at a credit union?",
+    "section": "What drives the overall rating",
+    "text": "What drives the overall rating\n\n08 — Structural paths (standardized β)\n\n\n  \n    \n      \n    \n    \n      \n    \n  \n  \n  \n    Courteous\n    Helpful\n    Professional\n    Available\n  \n  \n    \n    \n    \n    \n  \n  \n  \n  Employee\n  proficiencies\n  \n  \n  Loan-processing speed\n  Q32 · R² = .20\n  \n  \n  Overall rating\n  Q37 · R² = .43\n  \n  \n    \n    \n    \n  \n  \n    a  β = .42\n    b  β = .19\n    c′  β = .52\n  \n  All three paths significant (95% bootstrap CIs exclude 0).\n  Controls (loan status, residence) not drawn.\n\n\nThicker line = stronger path. Employees have the biggest direct effect on the overall rating."
+  },
+  {
+    "objectID": "slides/member-insights.html#direct-vs.-indirect-effect",
+    "href": "slides/member-insights.html#direct-vs.-indirect-effect",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Direct vs. indirect effect",
+    "text": "Direct vs. indirect effect\n\n09 — Effect decomposition\n\nHow employee proficiency reaches the overall rating:\n\n\n\n.60\n\n\nTotal effect (β)\n\n\n\n\n.52\n\n\nDirect: members’ experience with staff\n\n\n\n\n.08\n\n\nIndirect through loan speed. 95% CI [0.026, 0.256] excludes 0\n\n\n\n\n13%\n\n\nshare of the total effect that runs through loan speed\n\n\n\n\n Staff quality matters mostly on its own. Part of its effect also shows up as faster loan processing."
+  },
+  {
+    "objectID": "slides/member-insights.html#who-rates-the-credit-union-lower",
+    "href": "slides/member-insights.html#who-rates-the-credit-union-lower",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Who rates the credit union lower?",
+    "text": "Who rates the credit union lower?\n\n10 — Control variables\n\n\n\n\nHas a loan\nCurrent borrowers\nGive a lower overall rating (β = -.15, 95% CI for B excludes 0), even after accounting for how they see staff and loan speed.\n\n\n\nLives in HQ area\nHeadquarters-area members\nAlso give a lower overall rating (β = -.15, 95% CI for B excludes 0).\n\n\n\nNeither group differs on loan-processing speed (CIs include 0). Something other than speed is pulling their overall rating down, and it’s worth asking them directly."
+  },
+  {
+    "objectID": "slides/member-insights.html#recommendations",
+    "href": "slides/member-insights.html#recommendations",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Recommendations",
+    "text": "Recommendations\n\n11 — What the board should do\n\n\n\nProtect the staff experience. It’s the strongest driver of the overall rating (β = .52). Keep staffing, training, and recognition funded before cutting anywhere else.\nMake loan applications faster and simpler. Simplicity scores lowest of the items charted (3.46 of 5), speed is near the bottom (3.72), and speed feeds the overall rating. That makes them the most direct fix for members borrowing elsewhere.\nFollow up with current borrowers and headquarters-area members. Both rate the credit union lower for reasons this survey doesn’t capture. A short follow-up survey or interviews would find out why."
+  },
+  {
+    "objectID": "slides/member-insights.html#limitations",
+    "href": "slides/member-insights.html#limitations",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Limitations",
+    "text": "Limitations\n\n12 — Read with care\n\n\nCross-sectional survey. The paths show associations, not proof of cause and effect.\nSmall sample (n = 128), so estimates have wide intervals.\nSingle-item measures. Loan speed and the overall rating are one question each, with no correction for measurement error.\nThe operations scale failed, so operations are represented by one aspect only: loan speed.\nNext step: a revised operations scale and a larger, repeated survey."
+  },
+  {
+    "objectID": "slides/member-insights.html#how-this-deck-is-built",
+    "href": "slides/member-insights.html#how-this-deck-is-built",
+    "title": "What drives member ratings at a credit union?",
+    "section": "How this deck is built",
+    "text": "How this deck is built\n\n13 — Behind the slides\n\n\n\n\nQuarto + Reveal.js, rendered from one .qmd file\nLive R code: every number on these slides is computed from the data at render time, with no copy-pasting\nCustom SCSS theme (styles/slides.scss) reuses the portfolio’s design tokens: colors, fonts, and the grid background\n\n\n\nInline SVG path diagram with β values filled in by R\nFragments, code-line highlighting, and speaker notes (press S)\nggplot2 chart styled to match: transparent background, one highlight color, direct labels"
+  },
+  {
+    "objectID": "slides/member-insights.html#thank-you",
+    "href": "slides/member-insights.html#thank-you",
+    "title": "What drives member ratings at a credit union?",
+    "section": "Thank you",
+    "text": "Thank you\n\nJake Evans · Digital marketing & analytics\n\njakevns.github.io/marketing · jakevns@gmail.com · LinkedIn\n\nFull technical report: Case 31 structural model · Source: github.com/jakevns/marketing"
   },
   {
     "objectID": "ga4-report.html#executive-summary",
     "href": "ga4-report.html#executive-summary",
     "title": "Website Traffic Analytics",
     "section": "Executive Summary",
-    "text": "Executive Summary"
+    "text": "Executive Summary\nIn its first six weeks, the portfolio had 18 users, 22 sessions, and 33 page views. Most of that came from one day: on Nov 12, 13 of the 18 users arrived from two cities on desktop with about one view each, which looks like automated traffic. Nearly every view was of the home page. The resume was viewed once, and no visit led to a tracked contact action.\nThe site isn’t reaching recruiters yet. Google hasn’t indexed it (no organic search traffic), and GA4 has no key events set up to count resume downloads or LinkedIn clicks. The recommendations below fix both, so the next report can measure what matters."
   },
   {
     "objectID": "ga4-report.html#data-sources",
     "href": "ga4-report.html#data-sources",
     "title": "Website Traffic Analytics",
     "section": "Data & Sources",
-    "text": "Data & Sources\n\nGoogle Analytics 4 (GA4)\nGoogle Search Console\nBigQuery\nLooker Studio"
+    "text": "Data & Sources\n\nGoogle Analytics 4: the Jake Evans Marketing Portfolio property (G-YN67TFXLPY). Tracking has been live since Oct 28, 2026.\nDate range: Oct 28 – Dec 10, 2026.\nExports:\n\nFive standard reports: Traffic acquisition, Pages and screens, Events, Tech details, and Demographic details.\nOne free-form exploration: date × city × device.\nThe CSVs are in data/ga4/.\n\nNot yet connected: Google Search Console and the BigQuery export. Both are part of the recommendations."
   },
   {
     "objectID": "ga4-report.html#business-problem",
     "href": "ga4-report.html#business-problem",
     "title": "Website Traffic Analytics",
     "section": "Business Problem",
-    "text": "Business Problem"
+    "text": "Business Problem\nThis portfolio is a job-search tool. Without data, I can’t tell whether hiring managers find it, which work holds their attention, or whether a visit turns into contact. That makes it hard to decide where to spend time improving the site."
   },
   {
     "objectID": "ga4-report.html#research-questions",
     "href": "ga4-report.html#research-questions",
     "title": "Website Traffic Analytics",
     "section": "Research Questions",
-    "text": "Research Questions"
+    "text": "Research Questions\n\nWhere does traffic come from?\nWhich pages get attention?\nDo visits turn into contact actions, such as a resume view, an outbound click, or a key event?\nHow do visits break down by device and location?"
   },
   {
     "objectID": "ga4-report.html#methods",
     "href": "ga4-report.html#methods",
     "title": "Website Traffic Analytics",
     "section": "Methods",
-    "text": "Methods"
+    "text": "Methods\nI exported each GA4 report as a CSV and read them into R with the tidyverse. The charts are made with ggplot2. The page renders in Quarto, so every number here is calculated from the CSVs when the page renders. The source is on GitHub.\nI flagged the Nov 12 burst as suspected automated traffic based on its pattern:\n\n13 new desktop users on one day\nfrom two cities\nabout one view each\nnone returned\n\nGA4 automatically excludes known bots, but not every crawler is on that list. I report totals with the burst included, and show the effect of removing it where it matters."
   },
   {
     "objectID": "ga4-report.html#findings",
     "href": "ga4-report.html#findings",
     "title": "Website Traffic Analytics",
     "section": "Findings",
-    "text": "Findings"
+    "text": "Findings\n\n1. Traffic is small, and one day dominates it\n\n\n\n\n\n\n\n\n\nWithout Nov 12, the site had 5 users, 9 sessions, and 18 views in six weeks. The other visits came from Southern California: El Segundo, Irvine, Riverside, Yorba Linda, and Costa Mesa. That’s near where I live and study, so many are likely my own launch-day testing (10 views from El Segundo on Oct 28) and classmates. GA4 isn’t filtering internal traffic yet.\n\n\n2. Almost everything is Direct, and nothing comes from search\n\n\n\n\n\n\n\n\n\n\nDirect (17 of 22 sessions) means someone typed or pasted the URL, or clicked a link with no referrer, for example from a PDF or an app.\nOrganic Shopping (3 sessions) is GA4’s label for visits from a shopping site. All three were engaged, averaging 22 seconds. Adding Session source to the report would show which site sent them.\nOrganic Search: 0 sessions. Google hasn’t indexed the site yet.\n\n\n\n3. The home page gets almost all the views\n\n\n\n\n\n\n\n\n\n\n\nPage\nViews\nActive users\nAvg. engagement (sec)\n\n\n\n\nDigital Marketing Portfolio\n32\n18\n12.6\n\n\nResume\n1\n1\n0.0\n\n\n\n\n\nThe home page had 32 of 33 views. The resume page was opened once, with no recorded engagement time. Until this update, the site only had a home page, a resume page, and placeholders, so there was little else to view.\n\n\n4. Visitors scroll, but don’t take a contact action\n\n\n\n\n\nEvent\nCount\nUsers\nWhat it means\n\n\n\n\npage_view\n33\n18\nA page loaded\n\n\nsession_start\n22\n18\nA visit began\n\n\nfirst_visit\n18\n18\nA new visitor\n\n\nuser_engagement\n16\n7\nPage in focus for 1+ second\n\n\nscroll\n13\n10\nScrolled 90% of a page\n\n\nclick\n1\n1\nClicked a link to another site\n\n\n\n\n\n\n50% of sessions were engaged (11 of 22). GA4 counts a session as engaged when it lasts 10+ seconds, has 2+ page views, or includes a key event.\n10 of 18 users scrolled 90% of a page.\nOne outbound click, no resume downloads (file_download), and 0 key events. No key events are set up yet, so even a real contact action wouldn’t show up as a conversion.\n\n\n\n5. Desktop, and almost entirely in the U.S.\n\nDevice: 16 desktop vs. 2 mobile users. All users were on Chrome.\nCountry: United States 16, Russia 1, not set 1. The Russia visit is most likely a crawler."
   },
   {
     "objectID": "ga4-report.html#recommendations",
     "href": "ga4-report.html#recommendations",
     "title": "Website Traffic Analytics",
     "section": "Recommendations",
-    "text": "Recommendations"
+    "text": "Recommendations\n\nGet the site into Google. Verify it in Search Console, submit sitemap.xml, and link Search Console to GA4. This report has no search data because the site isn’t indexed.\nTurn on key events. In GA4, mark file_download (resume downloads) and click (LinkedIn, GitHub, and email links) as key events. Then “do visits turn into contact?” gets a real answer.\nClean the data. Define my own IP as internal traffic and turn on the filter, so my testing stops counting as visitors.\nSend traffic on purpose. Put the URL on my LinkedIn profile, resume, email signature, and art store. Add UTM tags (for example ?utm_source=linkedin&utm_medium=social) so each source shows up as its own channel instead of Direct.\nRe-measure in 30 days. The site now has six tabs, so the next report can compare which work hiring managers open.\n\n\n\n\n\n\n\nLimitations. With 18 users, these numbers describe this early period. They aren’t enough to test for differences. Treat this as a baseline to measure against later, not as conclusions about visitors."
   },
   {
-    "objectID": "hub.html",
-    "href": "hub.html",
-    "title": "Hub",
+    "objectID": "resume.html",
+    "href": "resume.html",
+    "title": "Resume",
     "section": "",
-    "text": "Personal link index. Not linked from the site. Bookmark this URL."
-  },
-  {
-    "objectID": "hub.html#role-pages",
-    "href": "hub.html#role-pages",
-    "title": "Hub",
-    "section": "Role pages",
-    "text": "Role pages\n\n\n\n\n\n\n\n\nPage\nPath\nStatus\n\n\n\n\nBrand / Content\n/roles/brand-marketing.html\nNot built\n\n\nSocial Media\n/roles/social-media.html\nNot built\n\n\nMarketing Coordinator\n/roles/marketing-coordinator.html\nNot built\n\n\nMarketing Analytics\n/roles/marketing-analytics.html\nGated — R + Tableau findings needed"
-  },
-  {
-    "objectID": "hub.html#resumes",
-    "href": "hub.html#resumes",
-    "title": "Hub",
-    "section": "Resumes",
-    "text": "Resumes\n\n\n\n\n\n\n\n\nVariant\nPath\nStatus\n\n\n\n\nMaster\n/assets/resumes/JakeEvans-Resume-Master.pdf\nNot exported\n\n\nBrand / Content\n/assets/resumes/JakeEvans-Resume-BrandContent.pdf\nNot exported\n\n\nSocial Media\n/assets/resumes/JakeEvans-Resume-SocialMedia.pdf\nNot exported\n\n\nCoordinator\n/assets/resumes/JakeEvans-Resume-Coordinator.pdf\nNot exported\n\n\nAnalytics\n/assets/resumes/JakeEvans-Resume-Analytics.pdf\nNot exported"
-  },
-  {
-    "objectID": "hub.html#profiles-admin",
-    "href": "hub.html#profiles-admin",
-    "title": "Hub",
-    "section": "Profiles & admin",
-    "text": "Profiles & admin\n\nLinkedIn\nGitHub\nRepo\nPages settings"
-  },
-  {
-    "objectID": "presentation.html#coming-soon",
-    "href": "presentation.html#coming-soon",
-    "title": "Marketing Analytics Presentation",
-    "section": "Coming soon",
-    "text": "Coming soon\nThe full marketing analytics presentation is in progress.\n← Back to portfolio"
+    "text": "Jake Evans\n    \n      \n    \n    \n      Home\n      Digital Marketing\n      Marketing Analytics\n      Resume\n      Member Insights\n      Traffic Analytics\n      Get in touch\n    \n  \n\n\n\n\n\n\n  Download resume\n    \n  Open in new tab\n\n\n\n  Your browser can't display the PDF inline. Download the resume instead."
   }
 ]

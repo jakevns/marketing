@@ -1,0 +1,111 @@
+---
+pagetitle: "Marketing Analytics"
+description: "Marketing analytics work by Jake Evans: Salesforce pipeline dashboards, a structural equation model of credit union member survey data in R, and a GA4 website traffic report."
+page-layout: custom
+---
+
+```{=html}
+<header class="page-hero">
+  <div class="wrap">
+    <div class="eyebrow mono reveal">02 — Marketing analytics</div>
+    <h1 class="reveal d1">Data that <span class="serif grad-text">drives decisions.</span></h1>
+    <p class="lede reveal d2">CRM reporting I use every week, survey research modeled in R, and web analytics on this site. Each project starts with a business question and ends with a recommendation.</p>
+    <div class="audience reveal d3"><span class="mono">Tools</span> Salesforce · Looker · R (tidyverse, lavaan) · GA4 · Quarto</div>
+  </div>
+</header>
+
+<section class="wrap">
+  <div class="cases">
+
+    <article class="case reveal" id="casper">
+      <div class="case-meta">
+        <span class="mono">/01 — CRM &amp; analytics</span>
+        <h2>Casper — <span class="serif">pipeline &amp; leadership dashboards</span></h2>
+        <dl>
+          <dt>Setting</dt><dd>Retail sales, in my current role</dd>
+          <dt>Data</dt><dd>Salesforce opportunities and conversion KPIs</dd>
+        </dl>
+        <div class="tags"><span class="tag">Salesforce</span><span class="tag">Looker</span><span class="tag">KPI reporting</span></div>
+      </div>
+      <div>
+        <h3>The question</h3>
+        <p>Which promotions, products, and reps are moving, and where should the team focus?</p>
+        <h3>What I do</h3>
+        <ul>
+          <li><strong>Own the store's largest Salesforce pipeline</strong>, about half of all open opportunities.</li>
+          <li><strong>Customize the KPI dashboards weekly</strong> around active promotions and slow-moving products.</li>
+          <li><strong>Built rep-level conversion reports</strong> that the district manager now uses to coach the team.</li>
+        </ul>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-num">33%</div><div class="kpi-label">my Q3 conversion rate, #1 on the team</div></div>
+          <div class="kpi"><div class="kpi-num">27.5%</div><div class="kpi-label">store average</div></div>
+          <div class="kpi"><div class="kpi-num">~50%</div><div class="kpi-label">share of open opportunities I own</div></div>
+        </div>
+        <div class="result"><span class="mono">Result</span><span>Dashboard insights shaped a new adjustable base and protection plan strategy that increased sales of both.</span></div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="member-insights">
+      <div class="case-meta">
+        <span class="mono">/02 — Survey research &amp; modeling</span>
+        <h2>Credit union — <span class="serif">what drives member ratings</span></h2>
+        <dl>
+          <dt>Data</dt><dd>Member survey, Employees Federal Credit Union (Case 31), n = 128</dd>
+          <dt>Method</dt><dd>Two-step structural equation modeling in R (lavaan)</dd>
+        </dl>
+        <div class="tags"><span class="tag">R</span><span class="tag">lavaan</span><span class="tag">SEM</span><span class="tag">Reveal.js</span></div>
+      </div>
+      <div>
+        <h3>The question</h3>
+        <p>Members are borrowing from other lenders. What shapes how they rate the credit union's management and operation?</p>
+        <h3>What I did</h3>
+        <ul>
+          <li><strong>Tested the measurement model first.</strong> Employee Proficiencies held up. The Operational Effectiveness scale did not, so I replaced it with its strongest item, loan-processing speed.</li>
+          <li><strong>Fit a structural model</strong> with a bootstrapped indirect effect (1,000 resamples), controlling for loan status and residence.</li>
+        </ul>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-num">β = .52</div><div class="kpi-label">employees → overall rating (strongest path)</div></div>
+          <div class="kpi"><div class="kpi-num">β = .19</div><div class="kpi-label">loan speed → overall rating</div></div>
+          <div class="kpi"><div class="kpi-num">.96</div><div class="kpi-label">CFI (good model fit)</div></div>
+        </div>
+        <div class="result"><span class="mono">Result</span><span>Staff quality is the biggest lever on member ratings. Loan applications are among the lowest-rated items, so making them faster and simpler is the clearest fix.</span></div>
+        <div class="btns">
+          <a class="btn-pill btn-solid" href="presentation.html">View the slides
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="btn-pill btn-outline" href="https://jakevns.github.io/IBM6500/M15/Evans_Jake-M15-Case31-Structural-Model.html" target="_blank" rel="noopener">Full technical report ↗</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="traffic">
+      <div class="case-meta">
+        <span class="mono">/03 — Web analytics</span>
+        <h2>This website — <span class="serif">GA4 traffic report</span></h2>
+        <dl>
+          <dt>Data</dt><dd>GA4 property for this site, tracking since Oct 28, 2026</dd>
+          <dt>Method</dt><dd>Acquisition, engagement, and key-event analysis</dd>
+        </dl>
+        <div class="tags"><span class="tag">GA4</span><span class="tag">R</span><span class="tag">Quarto</span></div>
+      </div>
+      <div>
+        <h3>The question</h3>
+        <p>How do visitors find this portfolio, what do they look at, and do they reach out?</p>
+        <h3>What I did</h3>
+        <ul>
+          <li><strong>Set up a dedicated GA4 property</strong> for this site, separate from my brand's analytics.</li>
+          <li><strong>Analyzed traffic sources, top pages, devices, and key events</strong> such as resume downloads and LinkedIn clicks.</li>
+        </ul>
+        <div class="btns"><a class="btn-pill btn-outline" href="ga4-report.html">View the report
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="btns section-cta reveal">
+    <a class="btn-pill btn-solid" href="presentation.html">Next: Member Insights slides
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    <a class="btn-pill btn-outline" href="resume.html">View resume</a>
+  </div>
+</section>
+```

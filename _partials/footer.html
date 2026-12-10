@@ -1,7 +1,11 @@
 <footer class="site-footer">
   <div class="wrap">
     <span class="mono">© 2026 Jake Evans</span>
-    <span class="mono">Built with Quarto</span>
+    <span class="footer-links mono">
+      <a href="https://www.linkedin.com/in/jakevns/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/jakevns/marketing" target="_blank" rel="noopener">Source on GitHub</a>
+      <span>Built with Quarto</span>
+    </span>
   </div>
 </footer>
 
@@ -15,6 +19,27 @@
     var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 20); };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+  }
+
+  // Nav: mark the current page
+  var page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '');
+  document.querySelectorAll('.nav-links [data-page]').forEach(function (a) {
+    if (a.dataset.page === page) a.setAttribute('aria-current', 'page');
+  });
+
+  // Nav: mobile menu
+  var toggle = document.getElementById('nav-toggle');
+  if (nav && toggle) {
+    var setOpen = function (open) {
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open);
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      a.addEventListener('click', function () { setOpen(false); });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
   }
 
   // Count-up numbers (the final value is already in the HTML as a no-JS fallback)

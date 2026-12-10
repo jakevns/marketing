@@ -2,6 +2,25 @@
 pagetitle: "Digital Marketing Portfolio"
 description: "Jake Evans — digital marketer working in CRM, analytics, SEO, and content strategy."
 page-layout: custom
+include-in-header:
+  text: |
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Jake Evans",
+      "url": "https://jakevns.github.io/marketing/",
+      "jobTitle": "Digital Marketer",
+      "email": "mailto:jakevns@gmail.com",
+      "address": {"@type": "PostalAddress", "addressLocality": "Brea", "addressRegion": "CA", "addressCountry": "US"},
+      "alumniOf": [
+        {"@type": "CollegeOrUniversity", "name": "Cal Poly Pomona"},
+        {"@type": "CollegeOrUniversity", "name": "San Francisco Art Institute"}
+      ],
+      "knowsAbout": ["Digital marketing", "Marketing analytics", "Salesforce", "Google Analytics 4", "SEO", "Content strategy", "R", "Quarto"],
+      "sameAs": ["https://www.linkedin.com/in/jakevns/", "https://github.com/jakevns", "https://jakebaileyartist.com"]
+    }
+    </script>
 ---
 
 ```{=html}
@@ -31,7 +50,7 @@ page-layout: custom
     <div class="stat"><div class="stat-num" data-count="6" data-suffix=" yrs">6 yrs</div><div class="stat-label">Running Salesforce lead capture &amp; pipeline</div></div>
     <div class="stat"><div class="stat-num" data-count="33" data-suffix="%">33%</div><div class="stat-label">Q3 conversion rate — #1 on the team, 21% above store average</div></div>
     <div class="stat"><div class="stat-num" data-count="3.94" data-decimals="2">3.94</div><div class="stat-label">GPA — MS Digital Marketing, Cal Poly Pomona</div></div>
-    <div class="stat"><div class="stat-num" data-count="7">0</div><div class="stat-label">Certifications — Google &amp; HubSpot Academy</div></div>
+    <div class="stat"><div class="stat-num" data-count="7">7</div><div class="stat-label">Certifications — Google &amp; HubSpot Academy</div></div>
   </div>
 </div>
 
@@ -71,6 +90,8 @@ page-layout: custom
         <div class="tags"><span class="tag">Shopify</span><span class="tag">HTML / CSS</span><span class="tag">Funnel</span></div>
       </article>
     </div>
+    <div class="btns section-cta reveal"><a class="btn-pill btn-outline" href="digital-marketing.html">All digital marketing case studies
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
   </div>
 </section>
 
@@ -91,22 +112,24 @@ page-layout: custom
       <article class="work-card reveal d1">
         <div class="work-card-top"><span class="mono">Web Analytics</span><span class="work-card-idx">/02</span></div>
         <h3>Website traffic — <span class="serif">GA4 analytics report</span></h3>
-        <p>A website-traffic analysis combining GA4, Google Search Console, BigQuery, and Looker Studio: business problem, research questions, methods, findings, and recommendations.</p>
-        <div class="result"><span class="mono">Status</span><span>In progress.</span></div>
-        <div class="tags"><span class="tag">GA4</span><span class="tag">Search Console</span><span class="tag">BigQuery</span><span class="tag">Looker Studio</span></div>
+        <p>A GA4 baseline report on this site's first six weeks: where visitors come from, what they view, and whether they reach out, analyzed in R.</p>
+        <div class="result"><span class="mono">Result</span><span>Flagged a one-day bot spike, found zero search traffic, and set a plan for indexing and key events.</span></div>
+        <div class="tags"><span class="tag">GA4</span><span class="tag">R</span><span class="tag">Quarto</span></div>
         <div class="btns"><a class="btn-pill btn-outline" href="ga4-report.html">View report
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
       </article>
       <article class="work-card reveal">
         <div class="work-card-top"><span class="mono">Presentation</span><span class="work-card-idx">/03</span></div>
-        <h3>Marketing analytics — <span class="serif">slide presentation</span></h3>
-        <p>A Reveal.js slide deck presenting the analytics findings and recommendations, built in Quarto.</p>
-        <div class="result"><span class="mono">Status</span><span>Coming soon.</span></div>
-        <div class="tags"><span class="tag">Reveal.js</span><span class="tag">Quarto</span></div>
+        <h3>Member insights — <span class="serif">SEM slide deck</span></h3>
+        <p>What drives how credit union members rate management and operations? A structural equation model of 128 member surveys in R, presented as a Reveal.js deck.</p>
+        <div class="result"><span class="mono">Result</span><span>Employee proficiency is the strongest driver of the overall rating (β = .52). Loan-processing speed adds to it (β = .19).</span></div>
+        <div class="tags"><span class="tag">R</span><span class="tag">lavaan</span><span class="tag">Reveal.js</span></div>
         <div class="btns"><a class="btn-pill btn-outline" href="presentation.html">Open slides
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
       </article>
     </div>
+    <div class="btns section-cta reveal"><a class="btn-pill btn-outline" href="marketing-analytics.html">All marketing analytics projects
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
   </div>
 </section>
 

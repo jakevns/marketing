@@ -1,0 +1,592 @@
+---
+title: "What drives member ratings at a credit union?"
+subtitle: "A structural equation model of 128 member surveys: employees, loan speed, and the overall rating"
+author: "Jake Evans"
+date: 2026-12-09
+date-format: "MMMM D, YYYY"
+description: "Reveal.js presentation by Jake Evans: a two-step structural equation model in R (lavaan) of credit union member survey data, with recommendations for management."
+format:
+  revealjs:
+    theme: [dark, ../styles/slides.scss]
+    width: 1280
+    height: 720
+    margin: 0.08
+    slide-number: c/t
+    progress: true
+    hash: true
+    transition: fade
+    background-transition: fade
+    controls: true
+    controls-layout: bottom-right
+    footer: "Jake Evans · Member insights · Case 31"
+    code-line-numbers: true
+    highlight-style: github-dark
+    include-in-header: ../_partials/ga-slides.html
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev.args:
+      bg: transparent
+    fig.retina: 2
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(haven)
+library(lavaan)
+
+df_raw <- read_sav("../data/Case31_Data_efcu_4.sav")
+
+df <- df_raw |>
+  zap_labels() |>
+  mutate(
+    loan_status = if_else(q27 == 1, 1, 0),  # 1 = has a loan with the credit union
+    residence   = if_else(q38 == 1, 1, 0)   # 1 = lives in the headquarters area
+  ) |>
+  rename(q37r = Q37_r)
+
+sem_model <- '
+  # Measurement model
+  Employee_Proficiencies =~ q3 + q4 + q5 + q6
+
+  # Structural model
+  q32  ~ a*Employee_Proficiencies + loan_status + residence
+  q37r ~ b*q32 + cprime*Employee_Proficiencies + loan_status + residence
+
+  # Indirect and total effects
+  indirect := a*b
+  total    := cprime + (a*b)
+'
+
+set.seed(2025)
+fit <- sem(sem_model, data = df, missing = "fiml",
+           se = "bootstrap", bootstrap = 1000)
+
+fm  <- fitMeasures(fit, c("chisq", "df", "cfi", "tli", "rmsea", "srmr"))
+std <- standardizedSolution(fit)
+pe  <- parameterEstimates(fit, standardized = TRUE, boot.ci.type = "perc")
+
+# Small helpers for inline numbers
+f2   <- function(x) sub("^(-?)0\\.", "\\1.", sprintf("%.2f", x))
+beta <- function(lhs, rhs) std$est.std[std$lhs == lhs & std$rhs == rhs & std$op == "~"]
+lab  <- function(l) pe[pe$label == l, ]
+lds  <- std |> filter(op == "=~") |> pull(est.std)
+
+b_a  <- beta("q32", "Employee_Proficiencies")
+b_b  <- beta("q37r", "q32")
+b_c  <- beta("q37r", "Employee_Proficiencies")
+ind  <- lab("indirect"); tot <- lab("total")
+share_ind <- ind$est / tot$est
+r2 <- lavInspect(fit, "r2")
+```
+
+## The business question
+
+::: {.eyebrow}
+01 — Context
+:::
+
+The **Employees Federal Credit Union** board has a problem: members are taking out loans at other institutions.
+
+::: {.incremental}
+- Before spending on promotions, the board wants to know **how members judge the credit union**: its employees, services, and operations.
+- **The question for this deck:** what drives members' overall rating of how the credit union is managed and run?
+- **Audience:** the board and the marketing manager deciding where to invest.
+:::
+
+::: notes
+Frame it as a client problem. Members borrowing elsewhere is lost revenue. The board needs to know what to fix first.
+:::
+
+## The data
+
+::: {.eyebrow}
+02 — Member survey
+:::
+
+:::: {.columns}
+::: {.column width="42%"}
+::: {.tiles style="--cols: 2"}
+::: {.tile}
+::: {.num}
+`r nrow(df)`
+:::
+::: {.lab}
+members surveyed
+:::
+:::
+::: {.tile}
+::: {.num}
+1–5
+:::
+::: {.lab}
+agreement and rating scales
+:::
+:::
+::: {.tile}
+::: {.num}
+`r sum(df$loan_status)`
+:::
+::: {.lab}
+currently have a loan with the credit union
+:::
+:::
+::: {.tile}
+::: {.num}
+`r sum(df$residence)`
+:::
+::: {.lab}
+live in the headquarters area
+:::
+:::
+:::
+:::
+
+::: {.column width="58%"}
+::: {.small}
+| Measure | Items |
+|---|---|
+| **Employee proficiencies** | Courteous · helpful · professional · available (Q3–Q6) |
+| **Loan-processing speed** | "Prompt in processing loan applications" (Q32) |
+| **Overall rating** | Management and operation, very poor to excellent (Q37) |
+| **Controls** | Has a loan (Q27) · lives in HQ area (Q38) |
+:::
+:::
+::::
+
+## Where members stand
+
+::: {.eyebrow}
+03 — Descriptives
+:::
+
+```{r}
+#| label: means-chart
+#| fig-width: 12
+#| fig-height: 4.2
+#| fig-alt: "Horizontal bar chart of average agreement for eight survey items. The four employee items average 4.1 to 4.35. The four operations items are lower, from 3.46 to 3.95, with the two loan-application items highlighted."
+
+items <- tribble(
+  ~var,  ~label,                                   ~group,
+  "q3",  "Employees are courteous",                "Employees",
+  "q4",  "Employees are helpful",                  "Employees",
+  "q5",  "Employees are professional",             "Employees",
+  "q6",  "Employees are available",                "Employees",
+  "q31", "Financial info kept confidential",       "Operations",
+  "q32", "Loan applications processed promptly",   "Loans",
+  "q33", "Services meet members' needs",           "Operations",
+  "q34", "Loan applications simple to complete",   "Loans"
+)
+
+means <- df |>
+  summarise(across(all_of(items$var), \(x) mean(x, na.rm = TRUE))) |>
+  pivot_longer(everything(), names_to = "var", values_to = "mean") |>
+  left_join(items, by = "var") |>
+  mutate(label = fct_reorder(label, mean),
+         hl = group == "Loans")
+
+ggplot(means, aes(mean, label, fill = hl)) +
+  geom_col(width = .62) +
+  geom_text(aes(label = sprintf("%.2f", mean)), hjust = -.25,
+            colour = "#E9EEF5", size = 5.2, family = "sans") +
+  scale_fill_manual(values = c(`TRUE` = "#2DD4BF", `FALSE` = "#3A4659"), guide = "none") +
+  scale_x_continuous(limits = c(0, 5.3), breaks = 1:5, expand = c(0, 0)) +
+  labs(x = "Average agreement (1 = strongly disagree, 5 = strongly agree)", y = NULL) +
+  theme_minimal(base_size = 17, base_family = "sans") +
+  theme(
+    text = element_text(colour = "#8C97AA"),
+    axis.text.y = element_text(colour = "#E9EEF5"),
+    axis.text.x = element_text(colour = "#8C97AA"),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_line(colour = "#1C2536", linewidth = .4),
+    plot.background = element_rect(fill = "transparent", colour = NA),
+    panel.background = element_rect(fill = "transparent", colour = NA)
+  )
+```
+
+::: {.small .muted}
+Members like the staff. **Loan applications (teal) score low: simplicity scores lowest of these eight items, and speed is third from the bottom.**
+:::
+
+## Approach: two steps
+
+::: {.eyebrow}
+04 — Method
+:::
+
+:::: {.columns}
+::: {.column width="50%" .fragment .fade-up}
+::: {.card}
+[Step 1]{.badge}
+
+### Measurement model
+
+Check that each multi-item scale measures one thing reliably: loadings, Cronbach's α, composite reliability, and average variance extracted (AVE).
+:::
+:::
+
+::: {.column width="50%" .fragment .fade-up}
+::: {.card}
+[Step 2]{.badge}
+
+### Structural model
+
+Estimate the paths between constructs, with a **bootstrapped** indirect effect (1,000 resamples) and controls for loan status and residence.
+:::
+:::
+::::
+
+::: {.fragment .fade-up .small .muted}
+Two-step approach (Anderson & Gerbing, 1988). Estimated in R with **lavaan**, using full-information maximum likelihood so the `r sum(is.na(df$q37r))` "no opinion" answers stay in the model.
+:::
+
+## Step 1: one scale passed, one didn't
+
+::: {.eyebrow}
+05 — Measurement model
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.card .pass}
+[Passed]{.badge}
+
+### Employee proficiencies
+
+- Loadings `r f2(min(lds))`–`r f2(max(lds))`
+- α = .87 · CR = .88 · AVE = .63
+- Kept as a **latent variable**
+:::
+:::
+
+::: {.column width="50%"}
+::: {.card .fail}
+[Failed]{.badge .warn}
+
+### Operational effectiveness
+
+- α = .46 · CR = .53 · AVE = .18
+- Replaced by its strongest item, **loan-processing speed** (Q32, loading .63)
+- Q32 is also the item closest to the board's loan problem
+:::
+:::
+::::
+
+::: notes
+This is the judgment call in the project. Rather than force a weak scale into the model, I used the single item that was strongest both statistically and in meaning.
+:::
+
+## The model in R
+
+::: {.eyebrow}
+06 — Specification
+:::
+
+```{r}
+#| label: code-show
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|2-3|5-7|9-11|14-15"
+
+sem_model <- '
+  # Measurement model
+  Employee_Proficiencies =~ q3 + q4 + q5 + q6
+
+  # Structural model
+  q32  ~ a*Employee_Proficiencies + loan_status + residence
+  q37r ~ b*q32 + cprime*Employee_Proficiencies + loan_status + residence
+
+  # Indirect and total effects
+  indirect := a*b
+  total    := cprime + (a*b)
+'
+
+fit <- sem(sem_model, data = df, missing = "fiml",
+           se = "bootstrap", bootstrap = 1000)
+```
+
+::: notes
+Step through the highlights: the latent factor, the two regressions, then the defined indirect and total effects that lavaan bootstraps.
+:::
+
+## The model fits the data
+
+::: {.eyebrow}
+07 — Model fit
+:::
+
+::: {.tiles style="--cols: 5"}
+::: {.tile}
+::: {.num}
+`r sprintf("%.2f", fm["chisq"] / fm["df"])`
+:::
+::: {.lab}
+χ²/df
+:::
+::: {.bar}
+target < 2
+:::
+:::
+::: {.tile .hi}
+::: {.num}
+`r f2(fm["cfi"])`
+:::
+::: {.lab}
+CFI
+:::
+::: {.bar}
+good ≥ .95
+:::
+:::
+::: {.tile}
+::: {.num}
+`r f2(fm["tli"])`
+:::
+::: {.lab}
+TLI
+:::
+::: {.bar}
+acceptable ≥ .90
+:::
+:::
+::: {.tile}
+::: {.num}
+`r f2(fm["rmsea"])`
+:::
+::: {.lab}
+RMSEA
+:::
+::: {.bar}
+acceptable ≤ .08
+:::
+:::
+::: {.tile}
+::: {.num}
+`r f2(fm["srmr"])`
+:::
+::: {.lab}
+SRMR
+:::
+::: {.bar}
+acceptable ≤ .08
+:::
+:::
+:::
+
+<br>
+
+χ²(`r fm["df"]`) = `r sprintf("%.2f", fm["chisq"])`. Every index meets its acceptable threshold, so the paths can be interpreted.
+
+## What drives the overall rating
+
+::: {.eyebrow}
+08 — Structural paths (standardized β)
+:::
+
+```{=html}
+<svg class="path-svg" viewBox="0 0 1100 430" role="img" aria-label="Path diagram. Employee proficiencies predict loan-processing speed (beta `r f2(b_a)`) and the overall rating (beta `r f2(b_c)`). Loan-processing speed predicts the overall rating (beta `r f2(b_b)`).">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2DD4BF"/>
+    </marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5E6A7E"/>
+    </marker>
+  </defs>
+  <!-- indicators -->
+  <g font-size="17" fill="#8C97AA">
+    <rect x="10" y="80"  width="150" height="44" rx="8" fill="#0E1525" stroke="#2A3448"/><text x="85" y="108" text-anchor="middle">Courteous</text>
+    <rect x="10" y="150" width="150" height="44" rx="8" fill="#0E1525" stroke="#2A3448"/><text x="85" y="178" text-anchor="middle">Helpful</text>
+    <rect x="10" y="220" width="150" height="44" rx="8" fill="#0E1525" stroke="#2A3448"/><text x="85" y="248" text-anchor="middle">Professional</text>
+    <rect x="10" y="290" width="150" height="44" rx="8" fill="#0E1525" stroke="#2A3448"/><text x="85" y="318" text-anchor="middle">Available</text>
+  </g>
+  <g stroke="#5E6A7E" stroke-width="1.5" marker-end="url(#arg)">
+    <line x1="262" y1="200" x2="162" y2="102"/>
+    <line x1="258" y1="206" x2="162" y2="172"/>
+    <line x1="258" y1="214" x2="162" y2="242"/>
+    <line x1="262" y1="220" x2="162" y2="312"/>
+  </g>
+  <!-- latent -->
+  <ellipse cx="355" cy="210" rx="105" ry="62" fill="rgba(45,212,191,.08)" stroke="#2DD4BF" stroke-width="2"/>
+  <text x="355" y="203" text-anchor="middle" font-size="19" font-weight="600" fill="#E9EEF5">Employee</text>
+  <text x="355" y="228" text-anchor="middle" font-size="19" font-weight="600" fill="#E9EEF5">proficiencies</text>
+  <!-- Q32 -->
+  <rect x="560" y="28" width="250" height="70" rx="10" fill="#0E1525" stroke="#2A3448"/>
+  <text x="685" y="58" text-anchor="middle" font-size="19" font-weight="600" fill="#E9EEF5">Loan-processing speed</text>
+  <text x="685" y="83" text-anchor="middle" font-size="15" fill="#8C97AA">Q32 · R² = `r f2(r2["q32"])`</text>
+  <!-- Q37r -->
+  <rect x="840" y="175" width="250" height="70" rx="10" fill="rgba(96,165,250,.08)" stroke="#60A5FA"/>
+  <text x="965" y="205" text-anchor="middle" font-size="19" font-weight="600" fill="#E9EEF5">Overall rating</text>
+  <text x="965" y="230" text-anchor="middle" font-size="15" fill="#8C97AA">Q37 · R² = `r f2(r2["q37r"])`</text>
+  <!-- paths -->
+  <g stroke="#2DD4BF" fill="none" marker-end="url(#ar)">
+    <path d="M430,165 Q480,70 556,63" stroke-width="3"/>
+    <path d="M812,80 Q900,100 945,171" stroke-width="2.2"/>
+    <path d="M462,212 L836,210" stroke-width="5"/>
+  </g>
+  <g font-size="20" font-weight="600" fill="#E9EEF5">
+    <text x="440" y="90">a  β = `r f2(b_a)`</text>
+    <text x="890" y="122">b  β = `r f2(b_b)`</text>
+    <text x="560" y="196">c′  β = `r f2(b_c)`</text>
+  </g>
+  <text x="560" y="300" font-size="16" fill="#8C97AA">All three paths significant (95% bootstrap CIs exclude 0).</text>
+  <text x="560" y="326" font-size="16" fill="#8C97AA">Controls (loan status, residence) not drawn.</text>
+</svg>
+```
+
+::: {.small .muted}
+Thicker line = stronger path. **Employees have the biggest direct effect on the overall rating.**
+:::
+
+## Direct vs. indirect effect
+
+::: {.eyebrow}
+09 — Effect decomposition
+:::
+
+How employee proficiency reaches the overall rating:
+
+::: {.tiles style="--cols: 4"}
+::: {.tile .fragment .fade-up}
+::: {.num}
+`r f2(tot$std.all)`
+:::
+::: {.lab}
+**Total effect** (β)
+:::
+:::
+::: {.tile .hi .fragment .fade-up}
+::: {.num}
+`r f2(b_c)`
+:::
+::: {.lab}
+**Direct:** members' experience with staff
+:::
+:::
+::: {.tile .fragment .fade-up}
+::: {.num}
+`r f2(ind$std.all)`
+:::
+::: {.lab}
+**Indirect** through loan speed. 95% CI [`r sprintf("%.3f", ind$ci.lower)`, `r sprintf("%.3f", ind$ci.upper)`] excludes 0
+:::
+:::
+::: {.tile .fragment .fade-up}
+::: {.num}
+`r round(share_ind * 100)`%
+:::
+::: {.lab}
+share of the total effect that runs through loan speed
+:::
+:::
+:::
+
+::: {.fragment .fade-up}
+<br>
+Staff quality matters mostly **on its own**. Part of its effect also shows up as faster loan processing.
+:::
+
+## Who rates the credit union lower?
+
+::: {.eyebrow}
+10 — Control variables
+:::
+
+```{r}
+#| label: controls
+#| include: false
+
+ctrl <- pe |>
+  filter(op == "~", rhs %in% c("loan_status", "residence")) |>
+  select(lhs, rhs, std.all, pvalue, ci.lower, ci.upper)
+get_c <- function(l, r) ctrl[ctrl$lhs == l & ctrl$rhs == r, ]
+loan37 <- get_c("q37r", "loan_status"); res37 <- get_c("q37r", "residence")
+loan32 <- get_c("q32", "loan_status");  res32 <- get_c("q32", "residence")
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.card}
+[Has a loan]{.badge .warn}
+
+### Current borrowers
+
+Give a lower **overall rating** (β = `r f2(loan37$std.all)`, 95% CI for *B* excludes 0), even after accounting for how they see staff and loan speed.
+:::
+:::
+::: {.column width="50%"}
+::: {.card}
+[Lives in HQ area]{.badge .warn}
+
+### Headquarters-area members
+
+Also give a lower **overall rating** (β = `r f2(res37$std.all)`, 95% CI for *B* excludes 0).
+:::
+:::
+::::
+
+::: {.small .muted}
+Neither group differs on **loan-processing speed** (CIs include 0). Something other than speed is pulling their overall rating down, and it's worth asking them directly.
+:::
+
+## Recommendations
+
+::: {.eyebrow}
+11 — What the board should do
+:::
+
+::: {.recs}
+1. [**Protect the staff experience.** It's the strongest driver of the overall rating (β = `r f2(b_c)`). Keep staffing, training, and recognition funded before cutting anywhere else.]{.fragment .fade-up}
+2. [**Make loan applications faster and simpler.** Simplicity scores lowest of the items charted (`r sprintf("%.2f", mean(df$q34))` of 5), speed is near the bottom (`r sprintf("%.2f", mean(df$q32))`), and speed feeds the overall rating. That makes them the most direct fix for members borrowing elsewhere.]{.fragment .fade-up}
+3. [**Follow up with current borrowers and headquarters-area members.** Both rate the credit union lower for reasons this survey doesn't capture. A short follow-up survey or interviews would find out why.]{.fragment .fade-up}
+:::
+
+## Limitations
+
+::: {.eyebrow}
+12 — Read with care
+:::
+
+- **Cross-sectional survey.** The paths show associations, not proof of cause and effect.
+- **Small sample** (n = `r nrow(df)`), so estimates have wide intervals.
+- **Single-item measures.** Loan speed and the overall rating are one question each, with no correction for measurement error.
+- **The operations scale failed**, so operations are represented by one aspect only: loan speed.
+- **Next step:** a revised operations scale and a larger, repeated survey.
+
+## How this deck is built
+
+::: {.eyebrow}
+13 — Behind the slides
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+- **Quarto + Reveal.js**, rendered from one `.qmd` file
+- **Live R code:** every number on these slides is computed from the data at render time, with no copy-pasting
+- **Custom SCSS theme** (`styles/slides.scss`) reuses the portfolio's design tokens: colors, fonts, and the grid background
+:::
+::: {.column width="50%"}
+- **Inline SVG path diagram** with β values filled in by R
+- **Fragments, code-line highlighting, and speaker notes** (press **S**)
+- **ggplot2 chart** styled to match: transparent background, one highlight color, direct labels
+:::
+::::
+
+## Thank you {.center}
+
+::: {.eyebrow}
+Jake Evans · Digital marketing & analytics
+:::
+
+[jakevns.github.io/marketing](https://jakevns.github.io/marketing/) · [jakevns@gmail.com](mailto:jakevns@gmail.com) · [LinkedIn](https://www.linkedin.com/in/jakevns/)
+
+::: {.small .muted}
+Full technical report: [Case 31 structural model](https://jakevns.github.io/IBM6500/M15/Evans_Jake-M15-Case31-Structural-Model.html) · Source: [github.com/jakevns/marketing](https://github.com/jakevns/marketing)
+:::

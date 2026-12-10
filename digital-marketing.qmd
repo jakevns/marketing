@@ -1,0 +1,144 @@
+---
+pagetitle: "Digital Marketing Work"
+description: "Digital marketing case studies by Jake Evans: a nonprofit marketing plan, a 7-part on-page SEO audit, a direct-to-consumer art brand, and this Quarto portfolio site."
+page-layout: custom
+---
+
+```{=html}
+<header class="page-hero">
+  <div class="wrap">
+    <div class="eyebrow mono reveal">01 — Digital marketing</div>
+    <h1 class="reveal d1">Strategy, SEO, <span class="serif grad-text">and brand work.</span></h1>
+    <p class="lede reveal d2">Client plans, technical SEO, and a brand I run myself. Each project below shows the brief, what I did, and the result.</p>
+    <div class="audience reveal d3"><span class="mono">Built for</span> hiring managers in digital marketing: content, brand, SEO, and marketing analytics roles.</div>
+  </div>
+</header>
+
+<section class="wrap">
+  <div class="cases">
+
+    <article class="case reveal" id="wellness-ranch-plan">
+      <div class="case-meta">
+        <span class="mono">/01 — Strategy</span>
+        <h2>Wellness Ranch — <span class="serif">digital marketing plan</span></h2>
+        <dl>
+          <dt>Client</dt><dd>Nonprofit equine-assisted therapy provider</dd>
+          <dt>Engagement</dt><dd>Paid micro-internship</dd>
+        </dl>
+        <div class="tags"><span class="tag">Positioning</span><span class="tag">SWOT</span><span class="tag">Social audit</span><span class="tag">Email</span></div>
+      </div>
+      <div>
+        <h3>The brief</h3>
+        <p>Build a complete marketing plan the client could put into action right away.</p>
+        <h3>What I did</h3>
+        <ul>
+          <li><strong>Competitive analysis:</strong> benchmarked 5 competitors.</li>
+          <li><strong>SWOT and positioning</strong> for the organization.</li>
+          <li><strong>Social and review audit</strong> across 6 channels.</li>
+          <li><strong>Action plan</strong> covering email, social, and reviews.</li>
+        </ul>
+        <h3>Deliverables</h3>
+        <ul>
+          <li>A segmented email program with <strong>9 ready-to-send emails</strong></li>
+          <li>A weekly social content calendar</li>
+          <li>A 30-day review drive</li>
+        </ul>
+        <div class="result"><span class="mono">Result</span><span>5 competitors benchmarked, 6 channels audited, and a full email, social, and review program the client can run.</span></div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="wellness-ranch-seo">
+      <div class="case-meta">
+        <span class="mono">/02 — SEO</span>
+        <h2>Wellness Ranch — <span class="serif">on-page SEO audit</span></h2>
+        <dl>
+          <dt>Client</dt><dd>Nonprofit equine-assisted therapy provider (Wix site)</dd>
+          <dt>Engagement</dt><dd>Paid micro-internship</dd>
+        </dl>
+        <div class="tags"><span class="tag">SEMrush</span><span class="tag">Screaming Frog</span><span class="tag">Keyword mapping</span></div>
+      </div>
+      <div>
+        <h3>The brief</h3>
+        <p>Audit the client's website and show what was holding it back in search.</p>
+        <h3>What I did</h3>
+        <p>A 7-part on-page audit:</p>
+        <ul>
+          <li>Technical health and page speed</li>
+          <li>Keyword mapping</li>
+          <li>Content</li>
+          <li>Internal linking</li>
+          <li>Images and alt text</li>
+          <li>Schema markup</li>
+          <li>Calls to action</li>
+        </ul>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-num">92</div><div class="kpi-label">keywords mapped by intent, difficulty, and CPC</div></div>
+          <div class="kpi"><div class="kpi-num">65 vs 92</div><div class="kpi-label">mobile vs. desktop speed score</div></div>
+          <div class="kpi"><div class="kpi-num">25 / 97</div><div class="kpi-label">images missing alt text</div></div>
+        </div>
+        <div class="result"><span class="mono">Result</span><span>A prioritized fix list: a large mobile speed gap, a quarter of images without alt text, and a keyword map to guide new content.</span></div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="jake-bailey-artist">
+      <div class="case-meta">
+        <span class="mono">/03 — Brand &amp; e-commerce</span>
+        <h2>Jake Bailey Artist — <span class="serif">a DTC brand I run</span></h2>
+        <dl>
+          <dt>Role</dt><dd>Founder, artist, and marketer</dd>
+          <dt>Sells</dt><dd>Original paintings, custom pet portraits, fine art prints, and merchandise</dd>
+        </dl>
+        <div class="tags"><span class="tag">Shopify</span><span class="tag">HTML / CSS</span><span class="tag">Funnel</span><span class="tag">Instagram</span></div>
+      </div>
+      <div>
+        <h3>The brand</h3>
+        <p>A direct-to-consumer art brand where I handle the product, pricing, content, and storefront myself.</p>
+        <h3>What I built</h3>
+        <ul>
+          <li><strong>A three-tier product ladder:</strong> $85 prints, $150+ commissions, and $950–$1,200 originals.</li>
+          <li><strong>A commission funnel</strong> that runs from first inquiry to delivery.</li>
+          <li><strong>A custom-coded storefront</strong> on a Shopify backend (in progress).</li>
+        </ul>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-num">4,000+</div><div class="kpi-label">Instagram followers</div></div>
+          <div class="kpi"><div class="kpi-num">3</div><div class="kpi-label">price tiers, $85 to $1,200</div></div>
+        </div>
+        <div class="result"><span class="mono">Result</span><span>Built an Instagram audience of 4,000+ followers for the brand.</span></div>
+        <div class="btns"><a class="btn-pill btn-outline" href="https://jakebaileyartist.com" target="_blank" rel="noopener">Visit jakebaileyartist.com ↗</a></div>
+      </div>
+    </article>
+
+    <article class="case reveal" id="portfolio-site">
+      <div class="case-meta">
+        <span class="mono">/04 — Web &amp; SEO</span>
+        <h2>This site — <span class="serif">a portfolio built in Quarto</span></h2>
+        <dl>
+          <dt>Role</dt><dd>Designer and developer</dd>
+          <dt>Stack</dt><dd>Quarto, SCSS, JavaScript, GitHub Pages</dd>
+        </dl>
+        <div class="tags"><span class="tag">Quarto</span><span class="tag">SCSS</span><span class="tag">GA4</span><span class="tag">SEO</span></div>
+      </div>
+      <div>
+        <h3>The brief</h3>
+        <p>A portfolio that reads well for recruiters, loads fast, and measures its own traffic.</p>
+        <h3>What I built</h3>
+        <ul>
+          <li><strong>A custom design system:</strong> every color, font, and spacing value lives in one SCSS file.</li>
+          <li><strong>A hand-coded pipeline animation</strong> on the home page. Leads enter, drop off at each stage, and close.</li>
+          <li><strong>Its own GA4 property</strong> for tracking visits. The data feeds the <a href="ga4-report.html">Traffic Analytics report</a>.</li>
+          <li><strong>SEO basics:</strong> page titles and descriptions, a sitemap, social preview cards, and structured data.</li>
+        </ul>
+        <div class="result"><span class="mono">Result</span><span>A live, measurable portfolio. The source code is public on GitHub.</span></div>
+        <div class="btns"><a class="btn-pill btn-outline" href="https://github.com/jakevns/marketing" target="_blank" rel="noopener">View the source ↗</a></div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="btns section-cta reveal">
+    <a class="btn-pill btn-solid" href="marketing-analytics.html">Next: Marketing analytics
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    <a class="btn-pill btn-outline" href="resume.html">View resume</a>
+  </div>
+</section>
+```
