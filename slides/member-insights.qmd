@@ -4,6 +4,7 @@ subtitle: "A structural equation model of 128 member surveys: employees, loan sp
 author: "Jake Evans"
 date: 2026-12-09
 date-format: "MMMM D, YYYY"
+image: ../assets/img/og-card.png
 description: "Reveal.js presentation by Jake Evans: a two-step structural equation model in R (lavaan) of credit union member survey data, with recommendations for management."
 format:
   revealjs:
